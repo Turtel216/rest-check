@@ -1,0 +1,63 @@
+# GoReleaser configuration.
+# Dry run: goreleaser release --snapshot --clean
+version: 2
+
+project_name: rest-check
+
+builds:
+  - id: restcheck
+    main: ./cmd/restcheck
+    binary: restcheck
+    env:
+      - CGO_ENABLED=0 # static binaries
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }} -X main.commit={{ .ShortCommit }}
+    mod_timestamp: "{{ .CommitTimestamp }}" # reproducible builds
+
+archives:
+  - id: restcheck
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - LICENSE*
+      - CHANGELOG.md
+
+checksum:
+  name_template: checksums.txt
+
+dockers_v2:
+  - id: restcheck
+    ids: [restcheck]
+    dockerfile: Dockerfile
+    images:
+      - ghcr.io/turtel216/rest-check
+    tags:
+      - "{{ .Version }}"
+      - "{{ if not .Prerelease }}latest{{ end }}"
+    platforms:
+      - linux/amd64
+      - linux/arm64
+    labels:
+      org.opencontainers.image.title: rest-check
+      org.opencontainers.image.description: Declarative REST API tests for the terminal and CI
+      org.opencontainers.image.source: https://github.com/Turtel216/rest-check
+      org.opencontainers.image.version: "{{ .Version }}"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+
+changelog:
+  disable: true
+
+release:
+  github:
+    owner: Turtel216
+    name: rest-check
+  draft: true
+  prerelease: auto

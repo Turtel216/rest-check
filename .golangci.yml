@@ -1,0 +1,75 @@
+# golangci-lint v2 configuration.
+# Package-to-package import rules are enforced by internal/archtest.
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - depguard
+    - errorlint
+    - forbidigo
+    - gocritic
+    - misspell
+    - revive
+  settings:
+    depguard:
+      rules:
+        production:
+          files: ["!$test"]
+          allow:
+            - $gostd
+            - github.com/Turtel216/rest-check
+            - github.com/spf13/pflag
+            - golang.org/x/term
+        tests:
+          files: ["$test"]
+          allow:
+            - $gostd
+            - github.com/Turtel216/rest-check
+            - github.com/google/go-cmp
+            - go.uber.org/goleak
+    forbidigo:
+      # Only render/report write output, only main exits.
+      forbid:
+        - pattern: ^(fmt\.Print(f|ln)?|print|println)$
+          msg: write output through a render or report sink
+        - pattern: ^log\.
+          msg: there is no logger; write output through a sink so it is redacted
+        - pattern: ^os\.(Stdout|Stderr)$
+          msg: only cmd/restcheck may hand the standard streams to the renderer
+        - pattern: ^os\.Exit$
+          msg: only cmd/restcheck/main.go may call os.Exit
+    gocritic:
+      enabled-tags: [diagnostic, style, performance]
+      disabled-checks:
+        - hugeParam # Config and Summary are passed by value on purpose
+        - unnamedResult
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+        - name: error-strings
+        - name: error-naming
+        - name: errorf
+        - name: unused-parameter
+        - name: var-naming
+        - name: indent-error-flow
+        - name: early-return
+  exclusions:
+    generated: strict
+    presets: [std-error-handling]
+    rules:
+      - path: ^cmd/restcheck/main\.go$
+        linters: [forbidigo]
+        text: os\.(Exit|Stdout|Stderr)
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes: [github.com/Turtel216/rest-check]

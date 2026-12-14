@@ -55,3 +55,20 @@ func TestSort(t *testing.T) {
 		}
 	}
 }
+
+func TestCodesRegistry(t *testing.T) {
+	seen := make(map[string]bool)
+	for _, c := range Codes() {
+		if seen[c.Code] {
+			t.Errorf("code %s is registered twice", c.Code)
+		}
+		seen[c.Code] = true
+		want := map[byte]Severity{'E': Error, 'W': Warning, 'I': Note}[c.Code[0]]
+		if c.Severity != want {
+			t.Errorf("code %s has severity %v, want %v from its prefix", c.Code, c.Severity, want)
+		}
+		if c.Summary == "" {
+			t.Errorf("code %s has no summary", c.Code)
+		}
+	}
+}

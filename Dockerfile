@@ -1,9 +1,6 @@
-# Image for running restcheck in CI (design §11.3). Built by GoReleaser,
+# Image for running restcheck in CI. Built by GoReleaser,
 # which places the prebuilt static binary for each platform in the build
-# context; it is not meant for `docker build` from a source checkout.
-#
-# Alpine rather than scratch: it ships CA certificates for HTTPS, and CI
-# systems such as GitLab need a shell inside the job image.
+# context.
 FROM alpine:3
 
 ARG TARGETPLATFORM

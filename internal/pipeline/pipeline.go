@@ -27,7 +27,7 @@ func Run(ctx context.Context, cfg *cli.Config, out Outputs) model.Summary {
 	jobs, diags := frontend.Load(ctx, frontend.Options{Paths: cfg.Paths})
 
 	r := render.New(out.Stdout, out.Stderr)
-	r.Diagnostics(diags)
+	r.Diagnostics(diags, nil)
 
 	sum := model.Summary{
 		Total:       len(jobs),

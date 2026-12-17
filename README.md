@@ -1,8 +1,9 @@
 # rest-check
 
-`rest-check` is a declarative CLI for testing REST APIs, in the terminal and
-in CI. Each test is a `.rc` file: one HTTP request plus expectations about
-the response.
+`rest-check` is a declarative CLI tool for testing and validating REST APIs, in the terminal and
+in CI. 
+
+> **Status:** This project is still in early development. Its initial proof of concept Haskell implementation can be found [here](https://github.com/Turtel216/rest-check-hs).
 
 ```text
 # tests/users/get.rc

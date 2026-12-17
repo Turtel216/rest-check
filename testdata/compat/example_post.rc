@@ -1,0 +1,13 @@
+POST https://httpbin.org/post
+Header: Content-Type: application/json
+Header: User-Agent: RestCheck-CLI
+
+BODY
+{
+  "name": "John Doe",
+  "role": "admin",
+  "score": 100
+}
+
+EXPECT Status 200
+EXPECT BodyContains "John Doe"

@@ -68,13 +68,7 @@ func (c *Cursor) Accept(s string) bool {
 }
 
 // Word reads a run of non-whitespace bytes and returns it with its start.
-func (c *Cursor) Word() (word string, start int) {
-	start = c.i
-	for c.i < len(c.line.Text) && !IsSpace(c.line.Text[c.i]) {
-		c.i++
-	}
-	return c.line.Text[start:c.i], start
-}
+func (c *Cursor) Word() (word string, start int) { return c.Until("") }
 
 // AtCommentStart reports whether the cursor is at a # that starts a
 // trailing comment, one preceded by whitespace.
@@ -381,4 +375,14 @@ func (b *templateBuilder) flush() {
 func (b *templateBuilder) done() ast.Template {
 	b.flush()
 	return ast.Template{Loc: b.c.Span(b.start, b.c.i), Parts: b.parts}
+}
+
+// Until reads bytes up to whitespace, a byte in stop, or the end of the
+// line, and returns them with their start.
+func (c *Cursor) Until(stop string) (s string, start int) {
+	start = c.i
+	for c.i < len(c.line.Text) && !IsSpace(c.line.Text[c.i]) && strings.IndexByte(stop, c.line.Text[c.i]) < 0 {
+		c.i++
+	}
+	return c.line.Text[start:c.i], start
 }

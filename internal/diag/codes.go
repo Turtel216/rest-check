@@ -15,7 +15,7 @@ const (
 	E0109 = "E0109" // invalid JSON path
 	E0110 = "E0110" // invalid URL
 	E0111 = "E0111" // unterminated or malformed string literal or ${…}
-
+	E0112 = "E0112" // malformed bODY, FORM or FILE line
 	W0201 = "W0201" // body looks like JSON but no Content-Type is set
 	W0202 = "W0202" // body on a GET or HEAD request
 	W0203 = "W0203" // test has no expectations
@@ -48,6 +48,7 @@ func Codes() []CodeInfo {
 		{E0109, Error, "invalid JSON path"},
 		{E0110, Error, "invalid URL"},
 		{E0111, Error, "unterminated or malformed string literal or ${…}"},
+		{E0112, Error, "malformaed BODY, FORM, or FILE line"},
 		{W0201, Warning, "body looks like JSON but no Content-Type is set"},
 		{W0202, Warning, "body on a GET or HEAD request"},
 		{W0203, Warning, "test has no expectations"},
